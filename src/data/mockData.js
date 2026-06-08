@@ -94,3 +94,30 @@ export const mockMenu = [
     ]
   }
 ];
+
+export function calcularDistancia(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLon / 2) *
+    Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  const distKm = R * c;
+
+  if (distKm < 1) {
+    return `${Math.round(distKm * 1000)} m`;
+  }
+  return `${distKm.toFixed(1)} km`;
+}
+
+export function calcularTempo(distanciaStr) {
+  const metros = distanciaStr.includes('km')
+    ? parseFloat(distanciaStr) * 1000
+    : parseFloat(distanciaStr);
+  const minutos = Math.round(metros / 80);
+  return `~${minutos} min`;
+}

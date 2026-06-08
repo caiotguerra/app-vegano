@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, Image, ScrollView, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { mockRestaurants, mockMenu } from '../data/mockData';
-import { colors } from '../theme/colors';
+import { useCart } from '../context/Cart';
+import { useTheme } from '../context/Theme';
 
 const { width } = Dimensions.get('window');
 
@@ -11,8 +11,13 @@ export default function RestaurantDetailsScreen() {
   const route = useRoute();
   const navigation = useNavigation();
   const { id } = route.params;
+  const { cartItems, addItem, cartTotal, restaurantId } = useCart();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
   
   const restaurant = mockRestaurants.find(r => r.id === parseInt(id)) || mockRestaurants[0];
+  
+  const currentCartItems = restaurantId === restaurant.id ? cartItems.reduce((acc, item) => acc + item.quantity, 0) : 0;
 
   return (
     <View style={styles.container}>
@@ -77,25 +82,47 @@ export default function RestaurantDetailsScreen() {
               <Text style={styles.menuCategory}>{section.category}</Text>
               
               {section.items.map(item => (
-                <View key={item.id} style={styles.menuItem}>
+                <TouchableOpacity 
+                  key={item.id} 
+                  style={styles.menuItem}
+                  onPress={() => addItem(item, restaurant.id)}
+                >
                   <View style={styles.menuItemTextContainer}>
                     <Text style={styles.menuItemName}>{item.name}</Text>
                     <Text style={styles.menuItemDesc}>{item.desc}</Text>
                     <Text style={styles.menuItemPrice}>{item.price}</Text>
                   </View>
                   <Image source={{ uri: item.image }} style={styles.menuItemImage} />
-                </View>
+                  <View style={styles.addIconContainer}>
+                    <Ionicons name="add" size={16} color="#fff" />
+                  </View>
+                </TouchableOpacity>
               ))}
             </View>
           ))}
           
         </View>
       </ScrollView>
+      
+      {currentCartItems > 0 && (
+        <View style={styles.cartBarContainer}>
+          <TouchableOpacity 
+            style={styles.cartBar}
+            onPress={() => navigation.navigate('Cart')}
+          >
+            <View style={styles.cartBadge}>
+              <Text style={styles.cartBadgeText}>{currentCartItems}</Text>
+            </View>
+            <Text style={styles.cartBarText}>Ver Carrinho</Text>
+            <Text style={styles.cartBarPrice}>R$ {cartTotal.toFixed(2).replace('.', ',')}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -172,7 +199,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   infoBox: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     padding: 16,
     borderRadius: 16,
     borderWidth: 1,
@@ -227,7 +254,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: colors.border,
     paddingBottom: 16,
   },
   menuItemTextContainer: {
@@ -255,5 +282,62 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: 12,
+  },
+  addIconContainer: {
+    position: 'absolute',
+    bottom: 12,
+    right: 0,
+    backgroundColor: colors.primary,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: colors.surface,
+  },
+  cartBarContainer: {
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    right: 20,
+  },
+  cartBar: {
+    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 16,
+    borderRadius: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  cartBadge: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cartBadgeText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  cartBarText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+    flex: 1,
+    textAlign: 'center',
+  },
+  cartBarPrice: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
   },
 });

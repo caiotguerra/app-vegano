@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Header from '../components/Header';
 import SearchBar from '../components/SearchBar';
@@ -7,26 +7,55 @@ import FilterBar from '../components/FilterBar';
 import RestaurantCardHorizontal from '../components/RestaurantCardHorizontal';
 import RestaurantCardVertical from '../components/RestaurantCardVertical';
 import { mockRestaurants } from '../data/mockData';
-import { colors } from '../theme/colors';
+import { useLocation } from '../context/Location.js';
+import { useTheme } from '../context/Theme';
 
 export default function HomeScreen() {
   const navigation = useNavigation();
-  const highlights = mockRestaurants.filter(r => r.isHighlight);
+  const [refreshing, setRefreshing] = useState(false);
+  const { getRestaurantsWithDistance } = useLocation();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+
+  const [restaurants, setRestaurants] = useState(() =>
+    getRestaurantsWithDistance(mockRestaurants)
+  );
+
+  const highlights = restaurants.filter(r => r.isHighlight);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => {
+      setRestaurants(getRestaurantsWithDistance(mockRestaurants));
+      setRefreshing(false);
+    }, 1000);
+  }, [getRestaurantsWithDistance]);
 
   return (
     <View style={styles.container}>
       <Header />
-      
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
+          />
+        }
+      >
         <TouchableOpacity activeOpacity={1} onPress={() => navigation.navigate('Buscar')}>
           <View pointerEvents="none">
             <SearchBar value="" onChangeText={() => {}} />
           </View>
         </TouchableOpacity>
-        
+
         <FilterBar />
 
-        {/* Section: Destaques da cidade */}
+        {/* Destaques da cidade */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Destaques da cidade</Text>
@@ -34,19 +63,19 @@ export default function HomeScreen() {
               <Text style={styles.seeAllText}>Ver todos</Text>
             </TouchableOpacity>
           </View>
-          
-          <ScrollView 
-            horizontal 
+
+          <ScrollView
+            horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.horizontalScroll}
           >
-            {highlights.map((restaurant) => (
+            {highlights.map(restaurant => (
               <RestaurantCardHorizontal key={restaurant.id} data={restaurant} />
             ))}
           </ScrollView>
         </View>
 
-        {/* Section: Próximos a você */}
+        {/* Próximos a você */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Próximos a você</Text>
@@ -54,9 +83,9 @@ export default function HomeScreen() {
               <Text style={styles.seeAllText}>Ver mapa</Text>
             </TouchableOpacity>
           </View>
-          
+
           <View style={styles.verticalList}>
-            {mockRestaurants.map((restaurant) => (
+            {restaurants.map(restaurant => (
               <RestaurantCardVertical key={restaurant.id} data={restaurant} />
             ))}
           </View>
@@ -66,7 +95,7 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,

@@ -1,9 +1,12 @@
 import React from 'react';
 import { View, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../theme/colors';
+import { useTheme } from '../context/Theme';
 
-export default function SearchBar({ value, onChangeText }) {
+export default function SearchBar({ value, onChangeText, onFocus, onBlur }) {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  
   return (
     <View style={styles.container}>
       <View style={styles.inputWrapper}>
@@ -14,6 +17,8 @@ export default function SearchBar({ value, onChangeText }) {
           placeholderTextColor={colors.textLight}
           value={value}
           onChangeText={onChangeText}
+          onFocus={onFocus}
+          onBlur={onBlur}
         />
         <TouchableOpacity style={styles.filterBtn}>
           <Ionicons name="options-outline" size={20} color={colors.textMain} />
@@ -23,7 +28,7 @@ export default function SearchBar({ value, onChangeText }) {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   container: {
     paddingHorizontal: 20,
     paddingVertical: 16,
@@ -40,7 +45,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 2,
     elevation: 2,
-    paddingRight: 8, // space for filter button
+    paddingRight: 8,
   },
   icon: {
     paddingLeft: 16,

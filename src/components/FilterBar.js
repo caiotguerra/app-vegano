@@ -1,14 +1,18 @@
-import React, { useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import React from 'react';
+import { ScrollView, Text, TouchableOpacity, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { mockCategories } from '../data/mockData';
+import { useFilters } from '../context/Filters.js';
+import { useTheme } from '../context/Theme';
 
 export default function FilterBar() {
-  const [activeCategory, setActiveCategory] = useState('Todos');
+  const { activeCategory, setActiveCategory, openNow, setOpenNow } = useFilters();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   return (
-    <ScrollView 
-      horizontal 
+    <ScrollView
+      horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.scrollContainer}
     >
@@ -26,15 +30,26 @@ export default function FilterBar() {
           </TouchableOpacity>
         );
       })}
-      
-      <TouchableOpacity style={[styles.chip, styles.chipDashed]}>
-        <Text style={styles.chipText}>+ Aberto Agora</Text>
+
+      <TouchableOpacity
+        style={[styles.chip, styles.chipSpecial, openNow && styles.chipActive]}
+        onPress={() => setOpenNow(!openNow)}
+      >
+        <Ionicons
+          name="time-outline"
+          size={14}
+          color={openNow ? '#fff' : colors.primary}
+          style={{ marginRight: 4 }}
+        />
+        <Text style={[styles.chipText, openNow && styles.chipTextActive]}>
+          Aberto agora
+        </Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   scrollContainer: {
     paddingHorizontal: 20,
     paddingBottom: 16,
@@ -58,9 +73,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
-  chipDashed: {
+  chipSpecial: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderColor: colors.primary,
     borderStyle: 'dashed',
-    backgroundColor: 'transparent',
   },
   chipText: {
     fontSize: 14,

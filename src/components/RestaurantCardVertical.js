@@ -1,37 +1,41 @@
-import React, { useState } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import React from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { colors } from '../theme/colors';
+import { useFavorites } from '../context/Favorites.js';
+import { useTheme } from '../context/Theme';
 
 export default function RestaurantCardVertical({ data }) {
   const navigation = useNavigation();
-  const [isSaved, setIsSaved] = useState(false);
+  const { toggleFavorite, isFavorite } = useFavorites();
+  const saved = isFavorite(data.id);
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   return (
-    <TouchableOpacity 
+    <TouchableOpacity
       style={styles.card}
       activeOpacity={0.8}
       onPress={() => navigation.navigate('RestaurantDetails', { id: data.id })}
     >
       <Image source={{ uri: data.image }} style={styles.thumbnail} />
-      
+
       <View style={styles.info}>
         <View style={styles.header}>
           <View style={{ flex: 1 }}>
             <Text style={styles.title} numberOfLines={1}>{data.name}</Text>
             <Text style={styles.cuisine}>{data.cuisine}</Text>
           </View>
-          <TouchableOpacity 
-            onPress={() => setIsSaved(!isSaved)}
+          <Pressable
+            onPress={() => toggleFavorite(data)}
             style={styles.favoriteBtn}
           >
-            <Ionicons 
-              name={isSaved ? "heart" : "heart-outline"} 
-              size={22} 
-              color={isSaved ? colors.statusClosed : colors.textMuted} 
+            <Ionicons
+              name={saved ? 'heart' : 'heart-outline'}
+              size={22}
+              color={saved ? colors.statusClosed : colors.textMuted}
             />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={styles.footer}>
@@ -39,24 +43,24 @@ export default function RestaurantCardVertical({ data }) {
             <Ionicons name="star" size={14} color={colors.secondary} />
             <Text style={styles.ratingText}>{data.rating}</Text>
           </View>
-          
+
           <View style={styles.status}>
             <View style={[styles.dot, { backgroundColor: data.isOpen ? colors.statusOpen : colors.statusClosed }]} />
             <Text style={styles.statusText}>{data.isOpen ? 'Aberto' : 'Fechado'}</Text>
           </View>
-          
+
           <Text style={styles.distanceText}>{data.distance} • {data.time}</Text>
         </View>
-        
+
         {!data.isOpen && (
-          <Text style={styles.closesAtText}>Abre às 18:00</Text>
+          <Text style={styles.closesAtText}>Fecha às {data.closesAt}</Text>
         )}
       </View>
     </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     backgroundColor: colors.surface,

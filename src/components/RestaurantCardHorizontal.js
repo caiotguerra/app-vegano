@@ -1,21 +1,26 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, Image, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { colors } from '../theme/colors';
+import { useFavorites } from '../context/Favorites.js';
+import { useTheme } from '../context/Theme';
 
 export default function RestaurantCardHorizontal({ data }) {
   const navigation = useNavigation();
+  const { toggleFavorite, isFavorite } = useFavorites();
+  const saved = isFavorite(data.id);
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
 
   return (
-    <TouchableOpacity 
-      style={styles.card} 
+    <TouchableOpacity
+      style={styles.card}
       activeOpacity={0.9}
       onPress={() => navigation.navigate('RestaurantDetails', { id: data.id })}
     >
       <View style={styles.imageWrapper}>
         <Image source={{ uri: data.image }} style={styles.image} />
-        
+
         {data.isHighlight && (
           <View style={[styles.badge, styles.badgeHighlight]}>
             <Text style={styles.badgeText}>DESTAQUE</Text>
@@ -27,11 +32,22 @@ export default function RestaurantCardHorizontal({ data }) {
           </View>
         )}
 
-        <TouchableOpacity style={styles.favoriteBtn}>
-          <Ionicons name="heart-outline" size={18} color={colors.textMuted} />
-        </TouchableOpacity>
+        <Pressable
+          style={styles.favoriteBtn}
+          hitSlop={10}
+          onPress={(e) => {
+            e.stopPropagation();
+            toggleFavorite(data);
+          }}
+        >
+          <Ionicons
+            name={saved ? 'heart' : 'heart-outline'}
+            size={18}
+            color={saved ? colors.statusClosed : colors.textMuted}
+          />
+        </Pressable>
       </View>
-      
+
       <View style={styles.content}>
         <Text style={styles.title} numberOfLines={1}>{data.name}</Text>
         <View style={styles.meta}>
@@ -46,7 +62,7 @@ export default function RestaurantCardHorizontal({ data }) {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   card: {
     width: 240,
     backgroundColor: colors.surface,
@@ -58,7 +74,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
     overflow: 'hidden',
-    marginBottom: 8, // space for shadow
+    marginBottom: 8,
   },
   imageWrapper: {
     height: 140,
@@ -76,7 +92,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    backgroundColor: 'rgba(0,0,0,0.6)',
   },
   badgeHighlight: {
     backgroundColor: colors.secondary,

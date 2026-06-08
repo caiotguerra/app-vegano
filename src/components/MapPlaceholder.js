@@ -1,9 +1,12 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../theme/colors';
+import { useTheme } from '../context/Theme';
 
 export default function MapPlaceholder() {
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  
   return (
     <View style={styles.container}>
       {/* Simulation of a map background with a grid pattern */}
@@ -45,16 +48,16 @@ export default function MapPlaceholder() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#e5e5f7',
+    backgroundColor: colors.background,
     position: 'relative',
     overflow: 'hidden',
   },
   mapBackground: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#e5e5f7',
+    backgroundColor: colors.background,
     opacity: 0.8,
   },
   overlay: {
@@ -66,7 +69,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   badge: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
@@ -89,7 +92,7 @@ const styles = StyleSheet.create({
   pinIcon: {
     width: 36,
     height: 36,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 18,
     borderWidth: 2,
     borderColor: colors.primary,
@@ -103,7 +106,7 @@ const styles = StyleSheet.create({
   },
   userPin: {
     backgroundColor: colors.statusNew,
-    borderColor: '#fff',
+    borderColor: colors.surface,
   },
   userPinText: {
     color: '#fff',
@@ -132,7 +135,7 @@ const styles = StyleSheet.create({
     right: 20,
     width: 56,
     height: 56,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',

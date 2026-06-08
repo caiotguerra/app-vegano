@@ -1,13 +1,18 @@
 import React from 'react';
 import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../theme/colors';
+import { useNavigation } from '@react-navigation/native';
+import { useTheme } from '../context/Theme';
 
 export default function ProfileScreen() {
+  const navigation = useNavigation();
+  const { colors } = useTheme();
+  const styles = getStyles(colors);
+  
   const menuItems = [
-    { icon: 'time-outline', label: 'Meus Pedidos' },
-    { icon: 'card-outline', label: 'Pagamento' },
-    { icon: 'settings-outline', label: 'Configurações' },
+    { icon: 'time-outline', label: 'Meus Pedidos', route: 'Orders' },
+    { icon: 'card-outline', label: 'Pagamento', route: 'Payments' },
+    { icon: 'settings-outline', label: 'Configurações', route: 'Settings' },
   ];
 
   return (
@@ -25,7 +30,11 @@ export default function ProfileScreen() {
 
         <View style={styles.menuSection}>
           {menuItems.map((item, index) => (
-            <TouchableOpacity key={index} style={styles.menuItem}>
+            <TouchableOpacity 
+              key={index} 
+              style={styles.menuItem}
+              onPress={() => navigation.navigate(item.route)}
+            >
               <View style={styles.menuItemLeft}>
                 <Ionicons name={item.icon} size={24} color={colors.textMuted} />
                 <Text style={styles.menuItemText}>{item.label}</Text>
@@ -46,10 +55,10 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (colors) => StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   container: {
     flex: 1,
@@ -59,7 +68,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
@@ -86,7 +95,7 @@ const styles = StyleSheet.create({
   },
   menuSection: {
     marginTop: 16,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: colors.border,
